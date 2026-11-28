@@ -29,14 +29,22 @@ class DatabaseSeeder extends Seeder
         ];
 
         // [asal, tujuan, jarak km, durasi menit, harga]
-        $routes = [
-            ['Semarang', 'Jakarta', 450, 480, 250000],
-            ['Jakarta', 'Semarang', 450, 480, 250000],
-            ['Semarang', 'Surabaya', 350, 360, 180000],
-            ['Surabaya', 'Semarang', 350, 360, 180000],
-            ['Semarang', 'Yogyakarta', 120, 180, 90000],
-            ['Yogyakarta', 'Semarang', 120, 180, 90000],
-        ];
+      $routes = [
+    ['Semarang', 'Jakarta', 450, 480, 250000],
+    ['Jakarta', 'Semarang', 450, 480, 250000],
+    ['Semarang', 'Surabaya', 350, 360, 180000],
+    ['Surabaya', 'Semarang', 350, 360, 180000],
+    ['Semarang', 'Yogyakarta', 120, 180, 90000],
+    ['Yogyakarta', 'Semarang', 120, 180, 90000],
+    ['Semarang', 'Bandung', 380, 420, 220000],
+    ['Bandung', 'Semarang', 380, 420, 220000],
+    ['Semarang', 'Solo', 100, 150, 70000],
+    ['Solo', 'Semarang', 100, 150, 70000],
+    ['Jakarta', 'Bandung', 150, 180, 100000],
+    ['Bandung', 'Jakarta', 150, 180, 100000],
+    ['Surabaya', 'Malang', 90, 120, 60000],
+    ['Malang', 'Surabaya', 90, 120, 60000],
+];
 
         foreach ($routes as $i => [$origin, $dest, $km, $minutes, $price]) {
             $route = BusRoute::create([
