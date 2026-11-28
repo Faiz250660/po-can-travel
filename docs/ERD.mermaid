@@ -1,0 +1,59 @@
+erDiagram
+    USERS ||--o{ BOOKINGS : "membuat"
+    SCHEDULES ||--o{ BOOKINGS : "dipesan pada"
+    BUSES ||--o{ SCHEDULES : "dijadwalkan"
+    BUS_ROUTES ||--o{ SCHEDULES : "dilayani"
+    BOOKINGS ||--|{ TICKETS : "memiliki"
+    SCHEDULES ||--o{ TICKETS : "kursi terjual"
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string phone
+        string password
+        enum role "customer|admin"
+        timestamp created_at
+    }
+    BUSES {
+        bigint id PK
+        string name
+        string plate_number UK
+        enum bus_class "Ekonomi|Bisnis|Eksekutif|Sleeper"
+        smallint total_seats
+        string facilities
+    }
+    BUS_ROUTES {
+        bigint id PK
+        string origin
+        string destination
+        int distance_km
+        int duration_minutes
+    }
+    SCHEDULES {
+        bigint id PK
+        bigint bus_id FK
+        bigint bus_route_id FK
+        datetime departure_at
+        datetime arrival_at
+        decimal price
+        enum status "scheduled|departed|cancelled"
+    }
+    BOOKINGS {
+        bigint id PK
+        string booking_code UK
+        bigint user_id FK
+        bigint schedule_id FK
+        smallint total_passengers
+        decimal total_price
+        enum status "pending|paid|cancelled"
+        datetime paid_at
+    }
+    TICKETS {
+        bigint id PK
+        bigint booking_id FK
+        bigint schedule_id FK
+        string passenger_name
+        string passenger_id_number
+        smallint seat_number "UK(schedule_id, seat_number)"
+    }
