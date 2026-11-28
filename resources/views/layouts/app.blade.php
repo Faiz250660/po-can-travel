@@ -9,7 +9,7 @@
 <body class="bg-light">
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="{{ route('home') }}">🚌 PO CAN Travel</a>
+       <a class="navbar-brand fw-bold" href="{{ route('home') }}">PO CAN Travel</a>
         <div class="ms-auto d-flex align-items-center gap-2">
             @auth
                 <a class="btn btn-sm btn-light" href="{{ route('bookings.index') }}">Tiket Saya</a>
