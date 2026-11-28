@@ -28,42 +28,46 @@ class DatabaseSeeder extends Seeder
             Bus::create(['name' => 'CAN Sleeper 03', 'plate_number' => 'H 1003 CN', 'bus_class' => 'Sleeper', 'total_seats' => 20, 'facilities' => 'AC, Full Flat Bed, Selimut, Toilet']),
         ];
 
-        // [asal, tujuan, jarak km, durasi menit, harga]
-      $routes = [
-    ['Semarang', 'Jakarta', 450, 480, 250000],
-    ['Jakarta', 'Semarang', 450, 480, 250000],
-    ['Semarang', 'Surabaya', 350, 360, 180000],
-    ['Surabaya', 'Semarang', 350, 360, 180000],
-    ['Semarang', 'Yogyakarta', 120, 180, 90000],
-    ['Yogyakarta', 'Semarang', 120, 180, 90000],
-    ['Semarang', 'Bandung', 380, 420, 220000],
-    ['Bandung', 'Semarang', 380, 420, 220000],
-    ['Semarang', 'Solo', 100, 150, 70000],
-    ['Solo', 'Semarang', 100, 150, 70000],
-    ['Jakarta', 'Bandung', 150, 180, 100000],
-    ['Bandung', 'Jakarta', 150, 180, 100000],
-    ['Surabaya', 'Malang', 90, 120, 60000],
-    ['Malang', 'Surabaya', 90, 120, 60000],
-];
+        // [kota A, kota B, jarak km] -> otomatis dibuat dua arah
+        $pairs = [
+            ['Semarang', 'Jakarta', 450],   ['Semarang', 'Surabaya', 350],
+            ['Semarang', 'Yogyakarta', 120], ['Semarang', 'Bandung', 380],
+            ['Semarang', 'Solo', 100],      ['Semarang', 'Malang', 430],
+            ['Jakarta', 'Surabaya', 780],   ['Jakarta', 'Yogyakarta', 560],
+            ['Jakarta', 'Bandung', 150],    ['Jakarta', 'Solo', 530],
+            ['Jakarta', 'Malang', 850],     ['Surabaya', 'Yogyakarta', 320],
+            ['Surabaya', 'Bandung', 680],   ['Surabaya', 'Solo', 260],
+            ['Surabaya', 'Malang', 90],     ['Yogyakarta', 'Bandung', 430],
+            ['Yogyakarta', 'Solo', 65],     ['Yogyakarta', 'Malang', 360],
+            ['Bandung', 'Solo', 450],       ['Bandung', 'Malang', 770],
+            ['Solo', 'Malang', 270],
+        ];
 
-        foreach ($routes as $i => [$origin, $dest, $km, $minutes, $price]) {
-            $route = BusRoute::create([
-                'origin' => $origin, 'destination' => $dest,
-                'distance_km' => $km, 'duration_minutes' => $minutes,
-            ]);
+        $i = 0;
+        foreach ($pairs as [$a, $b, $km]) {
+            $minutes = (int) round($km / 55 * 60);
+            $price   = max(50000, (int) round($km * 550 / 5000) * 5000);
 
-            for ($day = 0; $day < 7; $day++) {
-                foreach (['08:00', '20:00'] as $j => $time) {
-                    $departure = now()->addDays($day)->setTimeFromTimeString($time);
-                    Schedule::create([
-                        'bus_id'       => $buses[($i + $j) % 3]->id,
-                        'bus_route_id' => $route->id,
-                        'departure_at' => $departure,
-                        'arrival_at'   => $departure->copy()->addMinutes($minutes),
-                        'price'        => $price,
-                        'status'       => 'scheduled',
-                    ]);
+            foreach ([[$a, $b], [$b, $a]] as [$origin, $dest]) {
+                $route = BusRoute::create([
+                    'origin' => $origin, 'destination' => $dest,
+                    'distance_km' => $km, 'duration_minutes' => $minutes,
+                ]);
+
+                for ($day = 0; $day < 30; $day++) {
+                    foreach (['08:00', '14:00', '20:00'] as $j => $time) {
+                        $departure = now()->addDays($day)->setTimeFromTimeString($time);
+                        Schedule::create([
+                            'bus_id'       => $buses[($i + $j) % 3]->id,
+                            'bus_route_id' => $route->id,
+                            'departure_at' => $departure,
+                            'arrival_at'   => $departure->copy()->addMinutes($minutes),
+                            'price'        => $price,
+                            'status'       => 'scheduled',
+                        ]);
+                    }
                 }
+                $i++;
             }
         }
     }
